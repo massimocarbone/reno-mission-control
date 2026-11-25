@@ -7,6 +7,7 @@ import AVFoundation
 struct CheckInView: View {
     @ObservedObject var store: CheckInStore
     #if os(iOS)
+    @EnvironmentObject private var reminderActions: ReminderActions
     @StateObject private var reminders = HourlyReminders()
     @StateObject private var voice = VoiceCheckIn()
     @Environment(\.scenePhase) private var scenePhase
@@ -138,7 +139,7 @@ struct CheckInView: View {
                 Text("Your draft is still here. Try saving again.")
             }
             #if os(iOS)
-            .onChange(of: scenePhase) { phase in
+            .onScenePhaseChange(scenePhase) { phase in
                 if phase == .background {
                     voice.stop()
                 }
@@ -149,6 +150,9 @@ struct CheckInView: View {
             }
             #endif
         }
+        #if os(iOS)
+        .id(reminderActions.navigationID)
+        #endif
     }
 
     #if os(iOS)

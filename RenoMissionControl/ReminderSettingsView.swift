@@ -18,6 +18,11 @@ struct ReminderSettingsView: View {
             }
 
             Section {
+                Toggle("Prompt for a response", isOn: $reminders.prominent)
+                if reminders.prominent {
+                    Text("Hold the notification for check-in, snooze, and skip. For a banner that stays visible, choose Persistent in iPhone notification settings.")
+                        .font(.footnote)
+                }
                 if reminders.notificationsBlocked {
                     Text("Notifications are off in iPhone Settings.")
                     Button("Open Notification Settings") {
@@ -45,7 +50,7 @@ struct ReminderSettingsView: View {
         .disabled(reminders.isUpdating)
         .navigationTitle("Hourly Reminders")
         .task { await reminders.refresh() }
-        .onChange(of: scenePhase) { phase in
+        .onScenePhaseChange(scenePhase) { phase in
             if phase == .active {
                 Task { await reminders.refresh() }
             }

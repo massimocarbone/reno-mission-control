@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5675A65230B6CA21007CC125 /* ScenePhaseCompatibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5675A65130B6CA21007CC125 /* ScenePhaseCompatibility.swift */; };
 		AD1000000000000000000001 /* RenoMissionControlApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2000000000000000000001 /* RenoMissionControlApp.swift */; };
 		AD1000000000000000000002 /* CheckInStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2000000000000000000002 /* CheckInStore.swift */; };
 		AD1000000000000000000003 /* CheckInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2000000000000000000003 /* CheckInView.swift */; };
@@ -17,6 +18,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		5675A65130B6CA21007CC125 /* ScenePhaseCompatibility.swift */ = {isa = PBXFileReference; path = ScenePhaseCompatibility.swift; sourceTree = "<group>"; };
 		AD2000000000000000000001 /* RenoMissionControlApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenoMissionControlApp.swift; sourceTree = "<group>"; };
 		AD2000000000000000000002 /* CheckInStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInStore.swift; sourceTree = "<group>"; };
 		AD2000000000000000000003 /* CheckInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInView.swift; sourceTree = "<group>"; };
@@ -56,6 +58,7 @@
 				AD2000000000000000000006 /* HourlyReminders.swift */,
 				AD2000000000000000000007 /* ReminderSettingsView.swift */,
 				AD2000000000000000000008 /* VoiceCheckIn.swift */,
+				5675A65130B6CA21007CC125 /* ScenePhaseCompatibility.swift */,
 			);
 			path = RenoMissionControl;
 			sourceTree = "<group>";
@@ -137,6 +140,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AD1000000000000000000001 /* RenoMissionControlApp.swift in Sources */,
+				5675A65230B6CA21007CC125 /* ScenePhaseCompatibility.swift in Sources */,
 				AD1000000000000000000002 /* CheckInStore.swift in Sources */,
 				AD1000000000000000000003 /* CheckInView.swift in Sources */,
 				AD1000000000000000000004 /* HistoryView.swift in Sources */,
@@ -247,7 +251,7 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.renomissioncontrol.ios.dev;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -270,7 +274,7 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.renomissioncontrol.ios.dev;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
