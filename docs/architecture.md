@@ -30,7 +30,7 @@ The compact four-score exchange is in draft PR [#1][pr1]. The other behaviors re
 
 ## Decisions still open
 
-- Whether to keep the four-prompt script, support a single utterance, retain transcripts or recordings, or offer interventions only on request. Define user controls and the privacy boundary first.
+- Whether to retain transcripts or recordings and which user controls to provide. Define the privacy boundary before storing speech. The compact four-score utterance is accepted and is in draft PR [#1][pr1]; FR-004 also allows proactive action pivots while preserving user choice and avoiding medical advice.
 - Whether to keep a clock window, infer waking hours, or add calendar availability. FR-001 stays proposed. Decide automatic deferral, manual scheduling and missed-outcome policy before adding permissioned sources.
 - Which portability, deletion, backup and protection guarantees Reno makes. Decide what, if anything, can leave the device for interpretation and how to represent provenance and corrections.
 - How to assess later patterns, experiment outcomes and uncertainty without suggesting causation or autonomous medication changes.
