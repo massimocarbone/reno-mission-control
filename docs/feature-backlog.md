@@ -30,6 +30,7 @@ Reconciled November 25, 2026 against [the audited main commit][main]. The [origi
 
 | Feature | Status and trace | Decision rationale or gate |
 | --- | --- | --- |
+| Shorter, interruptible voice prompts | **Proposed**, November 25. Repeating all four measurement names on every check-in becomes unnecessary with familiarity. | Explore a full introductory prompt followed by a shorter prompt over time, and allow the user to interrupt the prompt by speaking. Decide when to shorten it and verify that speech during playback is captured reliably, including with AirPods. |
 | Context event markers for meals, caffeine, activity, sleep/rest, stress, substances, social and work events | **Deferred** beyond baseline capture. No structured event records in [the schema][store]. [Brief][brief] | Define provenance and optional entry before comparisons. Observations about substances do not become recommendations. |
 | Apple Watch companion and authorized HealthKit sleep/activity/heart-rate context | **Deferred** beyond P0 and native baseline. The [project][project] contains only the iOS app. [Brief][brief] | Validate the iPhone loop first. Later test user-initiated Watch input, haptics, scoped consent, manual fallback and handling unavailable metrics. |
 | Optional Screen Time shielding | **Deferred** beyond P0 and native baseline. No family controls implementation in [the project][project]. [Brief][brief] | Any later feasibility decision requires explicit authorization, an override and emergency access. Whole-phone lockout stays outside the product intent. |
