@@ -1,5 +1,7 @@
 # Reno Mission Control
 
+[Architecture](docs/architecture.md) · The working iPhone baseline is tagged `v0.1`. Development for the next milestone is on branch `v0.2`.
+
 Reno v0 is a native SwiftUI app for iPhone running iOS 16 or later. Open the app, choose four ratings, and save a timestamped check-in. Tap the clock in the top-right corner to open History.
 
 ## Run in the iPhone simulator
