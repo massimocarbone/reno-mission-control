@@ -63,3 +63,7 @@ To check delivery, choose the next minute for both times and save the schedule b
 Reno builds with Xcode 27.2. Spoken prompts, microphone recognition, and locked-screen notification delivery need a hands-on check on iPhone.
 
 Product context comes from the [Reno product brief](https://docs.google.com/document/d/1XI788N2FMVwEHqvuz36D_9mh6QawJh_F3MJeffVK2To/edit?usp=drivesdk) and [Reno Space](https://chatgpt.com/space/page_6b049e29449881919f57137599eea667).
+
+## v0.2 reminder choices
+
+Enable **Prompt for a response** on the bell screen and save the schedule. While Reno is open, choose Check In, Snooze 10 Minutes, or Skip in the alert. In other apps or on the Lock Screen, touch and hold the notification to reveal those choices. Tapping the notification opens the check-in. Snooze schedules one follow-up and Skip dismisses this occurrence. iOS controls banners and unlocking. To keep banners visible longer, choose Persistent under Reno’s notification settings.

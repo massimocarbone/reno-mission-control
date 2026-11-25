@@ -17,6 +17,7 @@ struct ReminderWindow {
 
 @MainActor
 final class HourlyReminders: ObservableObject {
+    @Published var prominent = UserDefaults.standard.bool(forKey: "prominentReminders")
     @Published var firstMinute: Int
     @Published var lastMinute: Int
     @Published private(set) var hasSchedule = false
@@ -67,6 +68,7 @@ final class HourlyReminders: ObservableObject {
             guard !notificationsBlocked else { return }
 
             try await replaceSchedule(with: window, in: center)
+            UserDefaults.standard.set(prominent, forKey: "prominentReminders")
             UserDefaults.standard.set([window.firstMinute, window.lastMinute], forKey: preferencesKey)
         } catch {
             showError = true
@@ -81,7 +83,7 @@ final class HourlyReminders: ObservableObject {
 
         let center = UNUserNotificationCenter.current()
         let identifiers = await reminderRequests(in: center).map(\.identifier)
-        center.removePendingNotificationRequests(withIdentifiers: identifiers)
+        center.removePendingNotificationRequests(withIdentifiers: identifiers + [ReminderActions.snoozedID])
         hasSchedule = false
         nextReminder = nil
     }
@@ -89,17 +91,22 @@ final class HourlyReminders: ObservableObject {
     private func replaceSchedule(with window: ReminderWindow, in center: UNUserNotificationCenter) async throws {
         let existing = Set(await reminderRequests(in: center).map(\.identifier))
         let minutes = window.minutes
-        let desired = Set(minutes.map(Self.identifier(for:)))
+        let suffix = prominent ? "-prompt" : ""
+        let desired = Set(minutes.map { Self.identifier(for: $0) + suffix })
         let additions = desired.subtracting(existing)
 
         let content = UNMutableNotificationContent()
         content.title = "Time for a Reno check-in"
         content.body = "Take a moment to log how you’re feeling."
         content.sound = .default
+        if prominent {
+            content.categoryIdentifier = ReminderActions.category
+            content.body = "Check in now, snooze for 10 minutes, or skip this reminder."
+        }
 
         do {
             for minute in minutes {
-                let identifier = Self.identifier(for: minute)
+                let identifier = Self.identifier(for: minute) + suffix
                 guard additions.contains(identifier) else { continue }
                 let trigger = UNCalendarNotificationTrigger(
                     dateMatching: DateComponents(hour: minute / 60, minute: minute % 60),
@@ -112,7 +119,9 @@ final class HourlyReminders: ObservableObject {
             throw error
         }
 
-        center.removePendingNotificationRequests(withIdentifiers: Array(existing.subtracting(desired)))
+        var obsolete = Array(existing.subtracting(desired))
+        if !prominent { obsolete.append(ReminderActions.snoozedID) }
+        center.removePendingNotificationRequests(withIdentifiers: obsolete)
     }
 
     private func readSchedule(from center: UNUserNotificationCenter) async {

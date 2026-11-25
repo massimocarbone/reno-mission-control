@@ -7,6 +7,7 @@ import AVFoundation
 struct CheckInView: View {
     @ObservedObject var store: CheckInStore
     #if os(iOS)
+    @EnvironmentObject private var reminderActions: ReminderActions
     @StateObject private var reminders = HourlyReminders()
     @StateObject private var voice = VoiceCheckIn()
     @Environment(\.scenePhase) private var scenePhase
@@ -149,6 +150,9 @@ struct CheckInView: View {
             }
             #endif
         }
+        #if os(iOS)
+        .id(reminderActions.navigationID)
+        #endif
     }
 
     #if os(iOS)
