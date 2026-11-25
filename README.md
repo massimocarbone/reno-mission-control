@@ -1,12 +1,14 @@
 # Reno Mission Control
 
-[Architecture](docs/architecture.md) · The working iPhone baseline is tagged `v0.1`. Development for the next milestone is on branch `v0.2`.
+[Architecture](docs/architecture.md) · [Feature backlog](docs/feature-backlog.md) · [November 25, 2026 reconciliation](docs/reconciliations/2026-11-25.md)
 
-Reno v0 is a native SwiftUI app for iPhone running iOS 16 or later. Open the app, choose four ratings, and save a timestamped check-in. Tap the clock in the top-right corner to open History.
+The working iPhone baseline is tagged `v0.1`. Current `main` includes the v0.2 reminder choices, v0.21 compatibility changes and v0.22 audio activation changes. See the [historical v0.2 checkpoint](docs/v0.2.md) for the original device observations.
+
+Reno v0 is a native SwiftUI app for iPhone. With Xcode 27.2 the default target resolves to iOS 17. An explicit iOS 16 simulator build compiles, with iOS 16 device validation pending. Open the app, choose four ratings, and save a timestamped check-in. Tap the clock in the top-right corner to open History.
 
 ## Run in the iPhone simulator
 
-1. Install and open Xcode 15 or later. If Xcode asks for an iOS simulator runtime, install it.
+1. Open Xcode. The current simulator build was checked with Xcode 27.2. If Xcode asks for an iOS simulator runtime, install it.
 2. Open `RenoMissionControl.xcodeproj` and select the **RenoMissionControl** scheme.
 3. Choose an iPhone simulator from the run destination menu and press **⌘R**. Simulator builds require no Apple Account or signing team.
 
@@ -42,7 +44,7 @@ The iPhone keyboard handles Dictation for notes independently of Reno’s voice 
 - History in most-recently-saved order with timestamps, ratings, and notes. Deleting the app removes its local data.
 - Opt-in hourly iPhone reminders during a daily window you choose.
 
-Deferred from v0 are snooze, saved voice recordings, adaptive questions, charts and coaching, backend or sync, Apple Watch, HealthKit, calendar integration, and phone locking.
+On current `main`, the optional reminder response mode includes a ten-minute snooze and a skip action. The [feature backlog](docs/feature-backlog.md) tracks saved transcripts and recordings, adaptive questions, charts and coaching, backend or sync, Apple Watch, HealthKit, calendar integration and optional Screen Time shielding.
 
 ## Hourly reminders on iPhone
 
@@ -62,10 +64,12 @@ To check delivery, choose the next minute for both times and save the schedule b
 5. On an iPhone with Dictation enabled, dictate a note, edit the text, and save it. Confirm the final text appears in History.
 6. Start a voice check-in and answer all four questions aloud. Confirm the scores appear in the matching fields and you can change them before saving.
 
-Reno builds with Xcode 27.2. Spoken prompts, microphone recognition, and locked-screen notification delivery need a hands-on check on iPhone.
+The original iPhone baseline had confirmed spoken check-ins and basic Lock Screen notification delivery. Run the [device checklist](docs/reconciliations/2026-11-25.md#verification-and-next-development-priorities) for the current build before treating reminder actions or audio lifecycle changes as validated.
 
 Product context comes from the [Reno product brief](https://docs.google.com/document/d/1XI788N2FMVwEHqvuz36D_9mh6QawJh_F3MJeffVK2To/edit?usp=drivesdk) and [Reno Space](https://chatgpt.com/space/page_6b049e29449881919f57137599eea667).
 
-## v0.2 reminder choices
+## Reminder response choices
 
 Enable **Prompt for a response** on the bell screen and save the schedule. While Reno is open, choose Check In, Snooze 10 Minutes, or Skip in the alert. In other apps or on the Lock Screen, touch and hold the notification to reveal those choices. Tapping the notification opens the check-in. Snooze schedules one follow-up and Skip dismisses this occurrence. iOS controls banners and unlocking. To keep banners visible longer, choose Persistent under Reno’s notification settings.
+
+While Reno is open, the in-app prompt and sound require **Prompt for a response**. The next-reminder display shows the recurring schedule. Skip dismisses an occurrence without writing a History entry.
