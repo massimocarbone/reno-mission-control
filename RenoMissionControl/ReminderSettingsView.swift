@@ -50,7 +50,7 @@ struct ReminderSettingsView: View {
         .disabled(reminders.isUpdating)
         .navigationTitle("Hourly Reminders")
         .task { await reminders.refresh() }
-        .onChange(of: scenePhase) { phase in
+        .onScenePhaseChange(scenePhase) { phase in
             if phase == .active {
                 Task { await reminders.refresh() }
             }

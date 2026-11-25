@@ -1,7 +1,7 @@
 #if os(iOS)
 import AVFoundation
 import Combine
-import Speech
+@preconcurrency import Speech
 
 enum VoiceQuestion: String, CaseIterable {
     case mood = "Mood"
@@ -263,8 +263,14 @@ final class VoiceCheckIn: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
     private func microphonePermission() async -> Bool {
         if #available(iOS 17.0, *) {
             return await AVAudioApplication.requestRecordPermission()
+        } else {
+            return await legacyMicrophonePermission()
         }
-        return await withCheckedContinuation { continuation in
+    }
+
+    @available(iOS, deprecated: 17.0)
+    private func legacyMicrophonePermission() async -> Bool {
+        await withCheckedContinuation { continuation in
             audioSession.requestRecordPermission { continuation.resume(returning: $0) }
         }
     }

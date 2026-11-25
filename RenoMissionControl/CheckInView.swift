@@ -139,7 +139,7 @@ struct CheckInView: View {
                 Text("Your draft is still here. Try saving again.")
             }
             #if os(iOS)
-            .onChange(of: scenePhase) { phase in
+            .onScenePhaseChange(scenePhase) { phase in
                 if phase == .background {
                     voice.stop()
                 }
