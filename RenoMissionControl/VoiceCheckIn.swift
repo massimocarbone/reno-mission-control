@@ -191,7 +191,7 @@ final class VoiceCheckIn: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
         status = isRetry ? "Four ratings · try again" : "Four ratings"
         let prompt = isRetry
             ? "I didn't catch all four. Say the labeled scores again: mood, energy, mental clarity, anxiety. Use zero to ten."
-            : "Quick check-in. Say your scores for mood, energy, mental clarity and anxiety, each from zero to ten."
+            : "Quick check-in. Say each measurement with its score, from zero to ten: mood, energy, mental clarity, anxiety."
         let utterance = AVSpeechUtterance(string: prompt)
         utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
         utteranceID = ObjectIdentifier(utterance)
