@@ -58,6 +58,33 @@ enum SpokenRating {
         }
         return numberWords.firstIndex(of: number)
     }
+    static func parseAll(_ transcript: String) -> [VoiceQuestion: Int]? {
+        let text = transcript.lowercased()
+            .replacingOccurrences(of: "’", with: "'")
+        let scoreWords = numberWords.joined(separator: "|")
+        let scorePattern = "(?:\\d{1,2}|\(scoreWords))"
+        var ratings: [VoiceQuestion: Int] = [:]
+
+        for question in VoiceQuestion.allCases {
+            let label = question == .mentalClarity
+                ? "(?:mental\\s+clarity|clarity)"
+                : NSRegularExpression.escapedPattern(for: question.rawValue.lowercased())
+            let pattern = "\\b(?:my\\s+)?\(label)\\b\\s*(?:(?:is|at|about|equals?)\\s*)?(?:a\\s+)?(\(scorePattern))\\b"
+            guard let regex = try? NSRegularExpression(pattern: pattern),
+                  let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+                  regex.numberOfMatches(in: text, range: NSRange(text.startIndex..., in: text)) == 1,
+                  let scoreRange = Range(match.range(at: 1), in: text) else {
+                return nil
+            }
+
+            let token = String(text[scoreRange])
+            let score = Int(token) ?? numberWords.firstIndex(of: token)
+            guard let score, (0...10).contains(score) else { return nil }
+            ratings[question] = score
+        }
+
+        return ratings.count == VoiceQuestion.allCases.count ? ratings : nil
+    }
 }
 
 @MainActor
@@ -81,7 +108,6 @@ final class VoiceCheckIn: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
     private var audioActive = false
 
     private var onRating: ((VoiceQuestion, Int) -> Void)?
-    private var questionIndex = 0
     private var isRetry = false
     private var transcript = ""
 
@@ -95,7 +121,6 @@ final class VoiceCheckIn: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
         let id = UUID()
         sessionID = id
         self.onRating = onRating
-        questionIndex = 0
         isRetry = false
         isRunning = true
         status = "Preparing voice check-in…"
@@ -162,15 +187,11 @@ final class VoiceCheckIn: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
         }
     }
 
-    private var question: VoiceQuestion {
-        VoiceQuestion.allCases[questionIndex]
-    }
-
     private func askQuestion() {
-        status = "\(question.rawValue) · \(questionIndex + 1) of \(VoiceQuestion.allCases.count)"
+        status = isRetry ? "Four ratings · try again" : "Four ratings"
         let prompt = isRetry
-            ? "I didn't catch that. Give me one number from zero to ten for \(question.rawValue.lowercased())."
-            : "Rate your \(question.rawValue.lowercased()) from zero to ten."
+            ? "I didn't catch all four. Say the labeled scores again: mood, energy, mental clarity, anxiety. Use zero to ten."
+            : "Quick check-in. Say each measurement with its score, from zero to ten: mood, energy, mental clarity, anxiety."
         let utterance = AVSpeechUtterance(string: prompt)
         utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
         utteranceID = ObjectIdentifier(utterance)
@@ -193,7 +214,7 @@ final class VoiceCheckIn: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.requiresOnDeviceRecognition = true
         request.shouldReportPartialResults = true
-        request.contextualStrings = SpokenRating.numberWords
+        request.contextualStrings = SpokenRating.numberWords + ["mood", "energy", "mental clarity", "clarity", "anxiety"]
         self.request = request
         captureID = id
         transcript = ""
@@ -210,7 +231,7 @@ final class VoiceCheckIn: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
             stop("Couldn’t use the microphone. Try voice again or use the manual ratings.")
             return
         }
-        status = "Listening for \(question.rawValue.lowercased())…"
+        status = "Listening for four ratings…"
         recognition = recognizer.recognitionTask(with: request) { @Sendable [weak self] result, error in
             let text = result?.bestTranscription.formattedString
             let isFinished = result?.isFinal == true || error != nil
@@ -246,12 +267,12 @@ final class VoiceCheckIn: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
 
     private func evaluateCapture(for id: UUID) {
         guard captureID == id else { return }
-        let score = SpokenRating.parse(transcript, for: question)
+        let scores = SpokenRating.parseAll(transcript)
         endCapture()
 
-        guard let score else {
+        guard let scores else {
             if isRetry {
-                stop("I couldn’t hear a clear score. You can finish using the manual ratings.")
+                stop("I couldn’t hear all four clear scores. You can finish using the manual ratings.")
             } else {
                 isRetry = true
                 askQuestion()
@@ -259,14 +280,13 @@ final class VoiceCheckIn: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
             return
         }
 
-        onRating?(question, score)
-        questionIndex += 1
-        isRetry = false
-        if questionIndex == VoiceQuestion.allCases.count {
-            stop("Voice check-in complete. Review your ratings and save.")
-        } else {
-            askQuestion()
+        for question in VoiceQuestion.allCases {
+            if let score = scores[question] {
+                onRating?(question, score)
+            }
         }
+        isRetry = false
+        stop("Voice check-in complete. Review your ratings and save.")
     }
 
     private func endCapture() {
