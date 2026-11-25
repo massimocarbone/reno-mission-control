@@ -3,6 +3,30 @@ import AVFoundation
 import Combine
 @preconcurrency import Speech
 
+// Serialize session transitions off the main thread, including rapid stop/start requests.
+private enum AudioSessionActivation {
+    private static let queue = DispatchQueue(label: "VoiceCheckIn.audioSession")
+
+    static func activate() async throws {
+        try await withCheckedThrowingContinuation { continuation in
+            queue.async {
+                do {
+                    try AVAudioSession.sharedInstance().setActive(true)
+                    continuation.resume()
+                } catch {
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
+    }
+
+    static func deactivate() {
+        queue.async {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
+    }
+}
+
 enum VoiceQuestion: String, CaseIterable {
     case mood = "Mood"
     case energy = "Energy"
@@ -97,10 +121,12 @@ final class VoiceCheckIn: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
 
         do {
             try audioSession.setCategory(.playAndRecord, mode: .default, options: .defaultToSpeaker)
-            try audioSession.setActive(true)
             audioActive = true
+            try await AudioSessionActivation.activate()
+            guard sessionID == id else { return }
             askQuestion()
         } catch {
+            guard sessionID == id else { return }
             stop("Couldn’t start audio. Try voice again or use the manual ratings.")
         }
     }
@@ -113,7 +139,7 @@ final class VoiceCheckIn: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
         endCapture()
         synthesizer.stopSpeaking(at: .immediate)
         if audioActive {
-            try? audioSession.setActive(false, options: .notifyOthersOnDeactivation)
+            AudioSessionActivation.deactivate()
             audioActive = false
         }
         onRating = nil
