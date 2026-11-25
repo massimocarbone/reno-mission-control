@@ -12,12 +12,12 @@ struct RenoMissionControlApp: App {
             CheckInView(store: store)
                 .environmentObject(actions)
                 .tint(.indigo)
-                .alert("Time for a check-in", isPresented: $actions.showPrompt) {
+                .alert("Time for a check-in", isPresented: Binding(get: { actions.showPrompt }, set: { actions.showPrompt = $0 })) {
                     Button("Check In") { actions.openCheckIn() }
                     Button("Snooze 10 Minutes") { Task { await actions.snooze() } }
                     Button("Skip", role: .cancel) {}
                 }
-                .alert("Couldn’t schedule snooze", isPresented: $actions.snoozeFailed) {
+                .alert("Couldn’t schedule snooze", isPresented: Binding(get: { actions.snoozeFailed }, set: { actions.snoozeFailed = $0 })) {
                     Button("OK") {}
                 }
         }
