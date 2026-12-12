@@ -11,7 +11,9 @@ private enum AudioSessionActivation {
         try await withCheckedThrowingContinuation { continuation in
             queue.async {
                 do {
-                    try AVAudioSession.sharedInstance().setActive(true)
+                    let session = AVAudioSession.sharedInstance()
+                    try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
+                    try session.setActive(true)
                     continuation.resume()
                 } catch {
                     continuation.resume(throwing: error)
@@ -145,7 +147,6 @@ final class VoiceCheckIn: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
         }
 
         do {
-            try audioSession.setCategory(.playAndRecord, mode: .default, options: .defaultToSpeaker)
             audioActive = true
             try await AudioSessionActivation.activate()
             guard sessionID == id else { return }
@@ -239,7 +240,7 @@ final class VoiceCheckIn: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
                 self?.received(text, finished: isFinished, for: id)
             }
         }
-        deadline = evaluation(after: 8_000_000_000, for: id)
+        deadline = evaluation(after: 20_000_000_000, for: id)
     }
 
     private func received(_ text: String?, finished: Bool, for id: UUID) {
@@ -247,7 +248,9 @@ final class VoiceCheckIn: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
         if let text, text != transcript {
             transcript = text
             settle?.cancel()
-            settle = evaluation(after: 1_200_000_000, for: id)
+            if SpokenRating.parseAll(text) != nil {
+                settle = evaluation(after: 1_200_000_000, for: id)
+            }
         }
         if finished {
             evaluateCapture(for: id)
