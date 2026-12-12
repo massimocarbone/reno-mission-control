@@ -1,10 +1,10 @@
 # Reno Mission Control
 
-[Architecture](docs/architecture.md) · [Feature backlog](docs/feature-backlog.md) · [November 25, 2026 reconciliation](docs/reconciliations/2026-11-25.md)
+[Coding guide](AGENTS.md) · [Claude handoff](CLAUDE.md) · [Architecture](docs/architecture.md) · [Feature backlog](docs/feature-backlog.md) · [November 25, 2026 reconciliation](docs/reconciliations/2026-11-25.md)
 
-The working iPhone baseline is tagged `v0.1`. Current `main` includes the v0.2 reminder choices, v0.21 compatibility changes and v0.22 audio activation changes. See the [historical v0.2 checkpoint](docs/v0.2.md) for the original device observations.
+The working iPhone baseline is tagged `v0.1`. Current `main` includes reminder actions, a single spoken response for all four ratings and Bluetooth hands-free input support in the audio configuration. See the [historical v0.2 checkpoint](docs/v0.2.md) for the original device observations.
 
-Reno v0 is a native SwiftUI app for iPhone. With Xcode 27.2 the default target resolves to iOS 17. An explicit iOS 16 simulator build compiles, with iOS 16 device validation pending. Open the app, choose four ratings, and save a timestamped check-in. Tap the clock in the top-right corner to open History.
+Reno is a native SwiftUI app for iPhone. It helps you notice how your day is changing without making each check-in a chore. With Xcode 27.2 the default target resolves to iOS 17. An explicit iOS 16 simulator build compiles, with iOS 16 device validation pending. Open the app, choose four ratings, and save a timestamped check-in. Tap the clock in the top-right corner to open History.
 
 ## Run in the iPhone simulator
 
@@ -24,10 +24,10 @@ Reno v0 is a native SwiftUI app for iPhone. With Xcode 27.2 the default target r
 ## Do a voice check-in
 
 1. Tap **Start Voice Check-in** on the check-in screen. Allow Speech Recognition and Microphone access when iOS asks.
-2. Reno reads the four questions aloud, one at a time. After each prompt, say one whole number from zero to ten. Reno fills in the rating and moves to the next question.
+2. After the prompt, say all four labels and whole-number scores from zero to ten in one answer. For example, “Mood seven, energy four, clarity eight, anxiety two.”
 3. Review or change the four ratings, add a note if you want, and tap **Save Check-in**.
 
-Voice check-in uses spoken English prompts and on-device English speech recognition. Reno keeps the resulting scores and stores no audio. If Reno can’t understand an answer, it asks again once. You can stop at any point and finish with the manual fields. The app stops the voice session when it goes into the background.
+Voice check-in uses spoken English prompts and on-device English speech recognition. Reno fills the form only when it recognizes all four scores. Otherwise it asks once for the entire set again. Reno does not save the audio or scoring transcript. You can stop at any point and finish with the manual fields. The app stops the voice session when it goes into the background.
 
 ## Dictate a note
 
@@ -35,10 +35,10 @@ Tap the optional note field, tap the microphone on the iPhone’s onscreen keybo
 
 The iPhone keyboard handles Dictation for notes independently of Reno’s voice check-in. [Apple’s Dictation guide](https://support.apple.com/en-euro/guide/iphone/iph2c0651d2/ios)
 
-## What v0 includes
+## What the app includes
 
 - A manual check-in with mood, energy, mental clarity, and anxiety. Each rating starts blank and accepts whole numbers from 0 to 10, with the scale anchors from the brief.
-- A voice check-in that asks the four questions aloud and fills in the same ratings.
+- A voice check-in that fills in the same ratings from one labeled answer.
 - Optional editable notes and save confirmation. A failed save keeps the draft intact.
 - Timestamped check-ins in the app’s local Application Support directory. Writes are atomic. If existing history can’t be read, Reno offers a retry and blocks saving to protect the file.
 - History in most-recently-saved order with timestamps, ratings, and notes. Deleting the app removes its local data.
@@ -62,9 +62,9 @@ To check delivery, choose the next minute for both times and save the schedule b
 3. Save a second check-in with different ratings and an empty note. Confirm History shows both timestamps and the newest save first.
 4. Stop the app and relaunch it. Confirm both check-ins are still in History.
 5. On an iPhone with Dictation enabled, dictate a note, edit the text, and save it. Confirm the final text appears in History.
-6. Start a voice check-in and answer all four questions aloud. Confirm the scores appear in the matching fields and you can change them before saving.
+6. Start a voice check-in and give all four labeled scores together. Confirm the scores appear in the matching fields and you can change them before saving.
 
-The original iPhone baseline had confirmed spoken check-ins and basic Lock Screen notification delivery. Run the [device checklist](docs/reconciliations/2026-11-25.md#verification-and-next-development-priorities) for the current build before treating reminder actions or audio lifecycle changes as validated.
+The original iPhone baseline had confirmed spoken check-ins and basic Lock Screen notification delivery. Run the [device checklist](docs/reconciliations/2026-11-25.md#verification-and-next-development-priorities) for the current build before treating the combined answer, Bluetooth routing, reminder actions or audio lifecycle changes as validated.
 
 Product context comes from the [Reno product brief](https://docs.google.com/document/d/1XI788N2FMVwEHqvuz36D_9mh6QawJh_F3MJeffVK2To/edit?usp=drivesdk) and [Reno Space](https://chatgpt.com/space/page_6b049e29449881919f57137599eea667).
 
